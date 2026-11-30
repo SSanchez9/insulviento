@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Insulviento//Calendario de Adviento//ES
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Insulviento
+BEGIN:VEVENT
+UID:insulviento-recordatorio-2026@ssanchez9.github.io
+DTSTAMP:20261130T120000Z
+DTSTART:20261201T090000
+DURATION:PT5M
+RRULE:FREQ=DAILY;UNTIL=20270106T235959
+SUMMARY:Insulviento 🎄
+DESCRIPTION:Ya puedes abrir tu insulto de hoy. No llores.\nhttps://ssanchez9.github.io/insulviento/
+URL:https://ssanchez9.github.io/insulviento/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Ya puedes abrir tu insulto de hoy. No llores.
+TRIGGER:PT0M
+END:VALARM
+END:VEVENT
+END:VCALENDAR
