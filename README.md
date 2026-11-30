@@ -1,4 +1,4 @@
-# 🎄 Insultiento
+# 🎄 Insulviento
 
 Una casilla al día, del 1 de diciembre al 6 de enero.
 
