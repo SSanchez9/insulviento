@@ -225,6 +225,39 @@
     background:linear-gradient(180deg,#e0334f,var(--rojo));color:#fff;box-shadow:0 4px 0 #7a0c1f;cursor:pointer
   }
   .card button:active{transform:translateY(2px);box-shadow:0 2px 0 #7a0c1f}
+  [hidden]{display:none!important}
+
+  /* ---------- Reto del día ---------- */
+  .card.reto{background:radial-gradient(circle at 50% 0%, #f3fbf5, #e7f3ea 60%, #d4e8d9);border-color:var(--verde-claro);
+    box-shadow:0 0 0 6px var(--verde), 0 0 0 8px var(--dorado), 0 30px 60px rgba(0,0,0,.6)}
+  .card.shake{animation:shake .45s}
+  .card.entra{animation:entra .5s cubic-bezier(.3,1.5,.5,1)}
+  @keyframes entra{from{transform:scale(.88) rotate(-2deg);opacity:.2}to{transform:none;opacity:1}}
+  .sello{display:inline-block;background:var(--verde);color:var(--dorado-claro);font-weight:800;font-size:11px;letter-spacing:.2em;
+    text-transform:uppercase;padding:6px 12px;border-radius:999px;transform:rotate(-3deg);margin-bottom:8px}
+  .superado{display:block;margin-bottom:4px;font-size:11px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--verde-claro)}
+  .reto-txt{font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:700;font-size:22px;line-height:1.3;color:var(--verde)}
+  .candado{margin:14px 0 4px;font-size:13px;color:var(--granate);opacity:.8}
+  .card .btn-wa{width:100%;margin-top:12px;background:linear-gradient(180deg,#2fbe63,#1f9e4f);box-shadow:0 4px 0 #136b34}
+  .card .btn-wa:active{box-shadow:0 2px 0 #136b34}
+  .clave-reto{display:flex;gap:8px;margin-top:14px}
+  .clave-reto input{flex:1;min-width:0;padding:12px 14px;border-radius:12px;border:2px solid var(--verde-claro);font:700 16px 'Mulish',sans-serif;
+    text-align:center;background:#fff;color:var(--granate-osc)}
+  .card .clave-reto button{margin-top:0;padding:12px 18px}
+  .msg{min-height:20px;margin-top:10px;font-size:14px;font-weight:700;color:var(--rojo)}
+
+  /* ---------- Rasca y gana ---------- */
+  .rasca{position:relative;border-radius:12px;min-height:120px;display:flex;align-items:center;justify-content:center;padding:12px 8px;
+    user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+  .rasca canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:12px;touch-action:none;cursor:pointer;transition:opacity .6s}
+  .rasca canvas.fuera{opacity:0;pointer-events:none}
+  .pista{font-size:12px;color:var(--granate);opacity:.75;margin-top:8px;min-height:15px}
+
+  /* ---------- Confeti / carbón y sonido ---------- */
+  #confeti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:46}
+  #cal{position:relative}
+  .sonido{position:absolute;top:calc(14px + env(safe-area-inset-top));right:14px;width:38px;height:38px;border-radius:50%;
+    border:1px solid rgba(212,166,58,.6);background:rgba(0,0,0,.25);font-size:17px;cursor:pointer;line-height:1}
 
   /* ---------- Ranking (arrastrar para ordenar) ---------- */
   .rank-btn{display:block;margin:-6px auto 18px;border:1px solid var(--dorado);background:rgba(0,0,0,.25);color:var(--dorado-claro);
@@ -353,21 +386,40 @@
   </header>
   <div class="status" id="status"></div>
   <button class="rank-btn" id="rankOpen">🏆 Mi ranking</button>
+  <button class="sonido" id="sonido" aria-label="Sonido">🔊</button>
   <div class="grid" id="grid"></div>
   <footer>Hecho con amor, paciencia y bastante rencor navideño ✦</footer>
 </main>
 
 <!-- ============ CARTA ============ -->
 <div id="modal" role="dialog" aria-modal="true">
-  <div class="card">
+  <div class="card" id="carta">
     <svg class="holly" viewBox="0 0 70 40" aria-hidden="true">
       <path d="M35 22 C22 6 6 10 2 18 C10 18 12 26 20 26 C22 32 30 30 35 22Z" fill="#1f6e43" stroke="#0f4a2b"/>
       <path d="M35 22 C48 6 64 10 68 18 C60 18 58 26 50 26 C48 32 40 30 35 22Z" fill="#1f6e43" stroke="#0f4a2b"/>
       <circle cx="30" cy="24" r="5" fill="#c41e3a"/><circle cx="40" cy="24" r="5" fill="#c41e3a"/><circle cx="35" cy="17" r="5" fill="#e0334f"/>
     </svg>
+    <div class="sello" id="mSello" hidden>🎯 Reto del día</div>
+    <div class="superado" id="mSuperado" hidden>✅ Reto superado</div>
     <div class="day" id="mDayLbl">Día</div>
     <div class="bignum" id="mNum">1</div>
-    <p class="phrase" id="mPhrase"></p>
+    <div id="mReto" hidden>
+      <p class="reto-txt" id="mRetoTxt"></p>
+      <div class="candado">🔒 Tu frase de hoy está bajo llave hasta que Sofi dé el visto bueno.</div>
+      <button type="button" class="btn-wa" id="mWa">📲 Mandar la prueba por WhatsApp</button>
+      <form class="clave-reto" id="mForm" autocomplete="off">
+        <input id="mPalabra" placeholder="Palabra de Sofi" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="Palabra clave del reto">
+        <button type="submit">Abrir</button>
+      </form>
+      <div class="msg" id="mMsg"></div>
+    </div>
+    <div id="mFraseBox">
+      <div class="rasca" id="rasca">
+        <p class="phrase" id="mPhrase"></p>
+        <canvas id="capa"></canvas>
+      </div>
+      <div class="pista" id="pista"></div>
+    </div>
     <button id="mClose">Vale, me lo merezco</button>
   </div>
 </div>
@@ -388,6 +440,7 @@
 </div>
 
 <div id="toast"></div>
+<canvas id="confeti"></canvas>
 
 <!-- ============ CLAVE ============ -->
 <div id="lock">
@@ -416,22 +469,35 @@
 const TOTAL = 37; // 1-31 diciembre + 1-6 enero (Reyes)
 // Frases cifradas (AES-GCM). La clave NO está en este archivo: llega por el enlace (#clave=...)
 // o se escribe una vez. Para cambiar frases: editar frases.txt y ejecutar  node cifrar.mjs
-/*CIFRADO*/const CIFRADO = {"salt":"OFdggCilBQikq5QoWMSiJw==","iter":250000,"f":["iUwvIUsucba52i4R.C/dEj+adkec4aJPwKscOpvQbWC6NYjiib8yqnW3DmqbU2C2zKQUv32zmnTAIji3kWCFhW77Fcf7kb8lCQpTn2mknDfqiNTvx4P8sMUhgaUpX/FZM1FmTcQ==","Hm8b7ShJJJmUbxqM.hFSwNkDJ4RY85Qn9RPxWsev6ns8xZ1ACyA2OtcqT179PRD2Qam5OGrVYl5a63O9JOB/0B+4DhNw34y9p6ieElIW9JP/gUM2kj4LLoQzYtYs/fwSU","+6Me7m+Gv09PAMqA.q7f1dt1igG5VGN2rSn/vFQ71sVzBI8UKBHuTQV/raVtFHcbkfoMsX9bkYk+7WDo9bmsdBPJqc5WR+VnzQV5OxniiBHn2YaXDXDrYKZJ5IYLuljZY6e7AmAH4","eSG8HSx/CGnyBPga.3113e0t+j9Ney3mXz2/yXAn9vmvwOEOkcZapCA7Mx9zVeh7vwHQ3c3ng9QYrAE4IInDTC2w1nDYAudmpNGll1ATnYPX8u8wLhHmvay7N48qv0kAP6A==","jiibEidEy48GF+HV.KERbvxbfqDx9apM4dCotFnGQSHJR/OL+OuwzhI48KnaadQCg3YxBe1XLh/qqkQI31/SXNGW46rP0oCt8DnLBWaN+MkNEvItazHi3mr28Z3luABJWZ/HWW7cdwFI+wbRo","ZpRJueOBfBRUuY5m.lBTGEmdt5B+6wnmx/5i2bnULwojrAvmRYOwHxVHbSBtJt5DGpAtjmefzHBeSPVryj5hosdnLur+RAgozzmockNzdXWoxeuJc5AjV6KtVNWbgoa2M2383gSo7eTTM6w1B4T084+ud4umedoTPUDVNJXJ9Kg==","KiFmllXqvpxDg9yN.Syo8JsOTguNLbK1X0sHAoGr3fQJZju/s1tSVBHTf3jV0OeTt2xRkd+TAYfLNeWwH83XigQ/jaQ/nwwSdp1vQSXRZnvWv7NOn5dYIeVueMK19XM7qnL0=","FQNxhBLnFpNx+XWu.MnzVsPXdc6btxwH9o8t47/LyJgy52dvLJWD1U3YrIcNC+C58sqhIv8iuEG3lBKu+R1Q9X4CcILF8RUPRg4cwZUGBOnF2y0wKbSN6hyGwmVQ1p0o=","4ZQ8nQFMfdmzJ3XH.naPNaXyoFPmy1ol2nCA3aJpdBzx5ScGZ6Pj2pESrQ9ehxmpf2VSNyxo15rkj/c0XV4+gJ1x5SmbAYvZbhKqno+j7M1FKuSDC1U4RyFp0UMcGaUYE8tKQoD7kxDjl","KyhieEje/YeOINeS.N7dVJ9E5YiGoi8EWPi9E5Ek+xObgvIZyP+IM6XR/C0jra34dL6wksvPXXa41dXDgDQa2A1YGY1C3mWya+rZsTe5LsSMwfzs7J/yZatJoQA==","cQNG9lykHVlEp8d0.5va7G88AexeKXlyUlII4iE3ol8+ZmGhclYQJ0DNxEQc8KA7/SHoOcaGscR9SdiCwQbb3Ti869bbDdK2lOuPP/Gt0qfpB4ZUsgpOqzEaFuFvESEU2JEmc8UY=","XRltDCUbDC1BRZFg.Wv3QDsMnzrm8Hs4kowCH4SESizZEosA+tyfFj/Xp4H18OjoOYc3r9M7ThtPGsifEZFUwkz9ZrC0TU5r+rI+OycLfNo9ILo4=","9heWs2B3r7PbA7C7.f7XHGCaF/VuSSSt9g6Ea3mQqdaZKLzTg2DOVOoLi8F2g7XNqafXtCWM4wtXPXZggnAqfCq7XoZ8cID7jtStiDOPYSvg4lE7/5U3MErMlTLZ3DbYGUvYry2v7X5d+Vp68PnAHUeVZXyHkG/cSBGGQ2zqSlN2sIWrvG4aU","GCen27DinJApfUH/.7KNQ12N8a/P3w2Wu9m/SE6rM/luE8HiSG783YsZ+T5xanwiXONIoq5is93cg9Y5NcjLEGazVkLaQB+Imn3AWQ1vGf722oxNef5hfQC/NPJAfRSML9YGhSpXSait/9iNNgDGvnOK7ZgKfEmTiK5gSTN2opXbfvLwCNCdpYNBBdrPHA8SElhU+rUU=","ZR4kPEF0MB/soLLh.LMsBPOF5Jh7nOnGP73v4vuK3HNwbhyEEhFMKQkYX/GAi8yowpKZ1ZuyL9pkqU0P6CRVht+t/jQDNFSN+KS/+IbhJ9hOJT3V76NPUOzpG6OVt2RHhVkALFodLWxa8qq6Wfw==","pbj212lqpniO9wPM.bGwNGhtjFTe8X9MKjMdghZ2R1rsbUDBz7lUy58vpmTZpcy4SKpbyPbfM1RPx3oQw368lPVxelzjr+OgFWh9WGeUKI+5b2S39NWcbbw==","B/OewtYatVhdyEo2.9+smbIosFu3IeJv3F4MN/lwcrRs2RdpJ752FkGb64iWu3rK//YtEnKvkN2ca0JMOWSNHeX4RCG/LB1wMSdJe6J3RpHekV6y8LA==","8P68cCQlQLPMdUU1.3NBUP1BQPSlP1ao3cQX8QF2r68k6xSzBdfb+JJqvw4elbvPwgl3c54Zb9A5yZFo9yw4EdlXPmu7MKURtJnGh6tHwP0z0bAOb5TVbizzZ0uAiQQeBdA==","XLCGgRNiY/Eizx6Y.GpJa+oii3isxrop6pZ7QSKHJC+1tqOZ+I/yyJsXtnX0UXm54BTYiqma3xdVldkXk1E1JdeCAQGXAgi5KXeHLn+pwlI5mJcpxUCBF","EJcKhvB3TEmDFn5M.68PWq7tISS0tcmeWP9qPHgOJMMPBR8/Et2+hmda7O5qO0cERhxL4eYMBMiU8XYiNeP6c6RVEnoJ9wFxrDCbrThY5424kNOu9zuX81RYt8hm5ltWtcumg9jfV81asgA==","65o2lFw+Jeunvch3.5EYGnUHd3ADMEvH7+MqvVeXc/8RZ1vLF5X8X9WKbZxu6eYv9bU2v667g40IaXc/9pZ/cr4CCUo9Bp+FlsH+UOLaM9WauBuvxGuprr7gSXy2WMgz8Lc5SlsFh0RSd3jctH1JAa20nt6wZkqXrjX24","ZZIP2FkTSmqVtOjr.OJdUwV6q8ru2zXlI05bQRwV3yoOOWfvpRnTy7nRTWb2fEmhpALd8kxE0cbvy8OycpCuU0vy/BpMiE1lH7ZQSOrCWeBmciXqgAV+W4NacoYqeeOSg64tXq5QwvetkCiJwDrejI7zttlZY9DWAfGkLy2I=","eYnM5HvK+gFoX/KL.kyoI1g7YTsmgH1UAY5Ieb9eN+BgZjzyVdYnVpvDUnSNPC4XzzJIfeRPTaPmtomRubovZIBTciOFVSd0YZ/uGPVrlH9KzDAmMnPUalcnt0gIPOCw/JiYYGA==","v16Hx/DJ92lfyMYv.TEioZlXItPgSWZfdY7cZPuMdogGFDA8VvvPnp/Sn+aBpYjBa57OU5E7bgxHNw0dRn74+sjoch0rJTcDZ6IqgM3kfCqMeQuMVsrZDsxLbnfTYu3oAqXL/X5s=","ADt4H0oElyA+0Mau.yGx9ndgR7NqI6XYCsjTlyq2goNyjVdxTF5bzMvx8RvgSeTfSndGUXZVf8YLLO980zIpIm9p/ts6858YfRBwhrTS6NwForjNnGMImmETNJ0V5L3P4bA==","u1uim5aZTS5ihTJR.Gn1QCgG6aunmw1NRRICUmtgw0k2suzpJmhOtQgbe64CyaVEqGoJhR6RuFZVqsecl/iABDib3mURgiiRKmTBrg8J6NhSGu4FNN1UfxawAGPnypceit65mhd8p9Ol1nf7praJESyjWRf1nIl7HQF07PUAPklH8qQmstykIjG4Ru+Gi","1eY/IQzFycgRZw3K.YAoSvXr/dZUYqx7uWH/B1SFdMgYuG5itT1ybTMZzMbvtjqf/2ZWlk2FGr1+xIxV3z4iGsTOrPlCNCjSYkzP6uETuLd1CWwLcP7YVcFwGLN7tHa+hCBJXWRZo/vEc3zlljA==","0/tWgJeKKkGdVU4O.hWz1RWW8L03CSxBiCpiqPsZ0KsZL3nKxIfVg+weuMaXfCvIdUX6X022dcuNyZ2v1zPMcz59BZXtiedBmdxCq8UsrFA9+wLR17Oze4BjRa+kYidgtgAkKQ12BZ1TCoS2KoxPKNAsqGH2e0v9gcwqahP743JN5WWxQughtV+NwrYwuZA0JBuL/l7n70Dg=","A2U8TpVIzPS9EsyR.JnIn+ZxhGZNId4eW1dSzdJP0eMjbXZMZSdkOg5mX+i076M+xd8KhS27zoUqqgxneYYbzBkcWaLIWTBhTLqqljjsEAOiBhiJ3CqINpD8URyZTUFdP/u6zowfzoQT2sX9nxUdk/orNPdFo/lbILEui+OQeqQDf4PbK0zdm62ZVlHYz","HkdgzZvz/dNfV10D.9hH1eD2sRU93+FHTfBtkJ1Dv1xTlfjSz6khiDCQ7UId2XdKLlPqU653yvEK7PX67l3tL37/xeyYUfjJnp0dUYaqQWghRG/y7PK4BCk5k8YtoVNJK2btNqHoe1cfrSPgdrIWAR158+Q==","41BMNRaBLcDuxAos.zo63B16z9KqrCRdg++VbuZ7SNQFqPPJQAsKWjiiGJqhRak6WQXeYtLU/9xmXSBLVYiDqY60n5qWALy2VnsLneDYuc+ECQ6Vg69ZHUuRCTOEezkcutU1wXnUfY5H5HEf0cwF99SuJpArqSXmIreWUUvbaymkoecnJ","p3HDMa5EwZwd+d7D.n20xCm1wdqopL8+7+W1H9yXB7KF4f0UFUJCwP8ttTcAD2Vv5ut7t7ljP5WSdYMA31/1LoK6jGpp5j8nEscuxdVZIqmSdDw==","SWP8YhJ/N0cUyjQs.mQ5k3RWItLiqgAGRZYEZSZjU57rbAp1HvgVfWFCIgWmQJhF8To1p9zB1ORuBTJy0IBJSpJF2WdTdEdEpLAJ9f3REIuteMBU/I+DKV7qjWSbJRikZ21Ir4hjDnynIaxHVI80VSdGx/J6GOrSO+ge3HLMlnstkmdU7g14HHr0ZZw==","cUUTScS9+WK2WJg/.s9vo5wdWnkZPWDamd4gv71+N5NZhl4BABGcmsrHomHtmMZa7lrzinD4YmA1mqTql6Rj6czkiw/yXLpEdH3CKCe48+/o7KlrnnSzHckSqtnoI9w==","bAJJ9AgWvqpc7y7M./I3wn8KD5jC9zqwEZq2vYGp+Q/WQEVt/PJyOcCYKrrebK5JjPiWjjVjIklD3Ds5OFMDFNGZ24NG0Pq0TOJ+Jdb6eJJ1pSjGlJhFinaVl+WxrLY5qFRU1xRrfxKr6KrDDX/yPIRuvfwJrCTkW0RJuXcLt2gOkag==","fb/gYhx8urnQCnxh.A2xIgHPljCQrZ5c6RJ0o+fUr6pkwzpe5p3Q/Bb5QBwaKfidjbKzF3+p8h83zfij1UfNKn3/ENtLnh/xKKLXWNnCBn71lRnqEaZn87IleacqsgrFyQWrAbaYBQ97YAPP6dtJBzlIsm6H267pE","KsninzWcriZ3IH4H.eNI24wOhc9KHBJsoAXY7WoQSTimcCE6FWMyZqdrit1WgsZJJn9wPID+HSzmBreyKRgln5bbUnTzpJSklOCYIYHMoaAQUehsIahT6u8eQ1+3UHD2IFTVL5Vj9mdiSpriRfLcvjVg6FCY5KVCnuunHXuZpEw=="]};/*FIN*/
+/*CIFRADO*/const CIFRADO = {"salt":"aNHqvnsqVfvfoC4CKSj4aQ==","iter":250000,"f":["RC6CoZjU3Oq0WPv1.GK97FvYwjP+i/QgiTaW1m62NagOfvF00N3VI2aTfL3gN7OzWZpCYcl9v+bJi5xqmKXFz8ivOa7L0UzfWODV6BLyup7PXgYiJ5mlMSY9nsTGu1BdV4PYzlw==","VpF6S4Cu1dTOv0G2.8Xj15nLF6AC/MU3ZcKizH2TGcemObCh6WzdZQlVTCegd5MvsXmMvJGrmbrcI5y/+bYjOzbSC9VoGWHea/dVmYVCCrLko8/vb6kcb8btFC/Vwsgkm","mNpQkFkmzx37OMgS.uS9736M/BL0+3OciOr/9gWRAUvaXurLKHGu7Doz3GKMUEfo9DCKuCxp54a8c6rFx76eFtV+ph2PXzIdicPyJZk+Q3w6y+o1IDvZQ4fhjqLJQBF2v4UGcRWIm","DpLlT03qwMBe5OS+.7UKO72lKWkuY90xuYMd+Y/zKN83sE+y56lTOPpqbuyMMtwG2lIoeNgFx7LSn8NHwYc4HkYryhK33Yo87hE4G4XN74tn5a5EbIKqMRtnsWzho2UBgzQ==","pKTbvEviwXbZ+e4E.k6OMo0SyYD3EQTXO4bW60LN7m8j6GITXSyMUGeLal+14ilbKAFL16Du4FHWa2l4dw/GEnw1kaIuFVB4ABXHdxHymqcBRURIOfCP5jZqYC+IpOYIrhrkgqnLI7ACnYt3B","4MTxR/cha8HUorll.SpYashAnx5+K8J2VJNtMfoALOsFcvlCb5eJWHM1/T2VC1QsHvomd8g4gsqWLSXfPhuizo+JGYu8u+iXJo1duIDfAl4XhNGthg+2RQZYbgG06+MJS8uGv3qyBd9/7Y7hKg7Abtj5Vn2rmmx/dr5OS27mEtA==","egD9UlcjbBEcjqQk./yTO5G9rPqTQR2kE8XIgslx/jZ8Wcq7aaV+/d2uyrORFFbKCxfVlVpAQiFOoC90XQGFEFYp5B2sKDkp1/P82f4gKebZuNAOgm3LlDRKvvdK96r91QAk=","EPhrqWfeA3DVkf2l.K6TtfGOT8lAcPi67i96hIwCPQjxR/6BukNKz81d8l0IE/3dxEKYZD9kStGtvDyXl/Ah//OqpoyehnS1CcUdhhIkMAduvJsrKCIrrv1lQTVeazWQ=","OEPd7UPkbR17nXud.7m3b1H2l1ZxCuBSQoOtCh8+LDbz4e5jiTeQCCJJrY77YJiKalbxoszEmJkJO0PAbUTYqFZJiYDTGbe/u5exWzHVWgVWKf1ymBVL9xfMWKy3z7Ed2NRYVCxonzOb6","MAXcPN0jm1/jIJQ+.lU3a40jJHn89KYPsTvR8gl5I6BLz8/hBg6zLKLsqcsV0pc1+/pGfgUxHqw2CZ3i96jcZgg9y1ahLvFVQ6+JEsmMGJTAk8fVxkH3h6fRu0w==","cW1UJduXXgNuy/1E.Ay1Me34sueXXnICt1ck1GRqrBGS5b/8KvADY+ictbM1k4J3YA8qb/VuLum6COIL6YLARymPdfGelCzhW4CCL9dfqk/RPuZ7szgkb1pfd9Y1/uNO6HzqojHo=","+tj7HtU1PUckhcHS.MfyDs45S12JZMIO0gTg3YaRd4A14S/o6P2l65GL3HUBzE62XvadHPBAJnN+2ZXsYt/w7w2xJLJNG1a/xOvOcNk3kM23iZ+c=","N46A3EuDyJph2yaZ.p16mB6UnYWgPG1QGY7EoseT0QykskoU5ncWZSAcCNgEmxz+8hPHXtyp3OSkPvKUX9biGzAVdO9X+nnGNStwGz/lj+jAfrqEfqR7dQQOn8zNhJPV36DUGkGRj5SBFteYrxrs5zxnKwSveuIwTOv0fcJ8ZCGWNNSdVGb4c","YG52OKFkWt35btLX.pT1S0sD7/M4LWk2q0cK6uNZN0lSNJ6WXBuiP2V/FDmpAj03EAwL6q6PhGkg7U7EwNMsdQKg0z5i0aqbUg0H79z5oLPsiRSP1o5XtWdspBXFLnfAADFJGzwkg0g6iudbxGVOLCLmA7rcTzLI/hgJNsN12VE/u+j6XMyeRo6YwoikWrADtZzrDum4=","2dg3zpjy9Map6YJi.Vdcrjhyf2WMOga/JGGH+XSG4HkH1qNO9StdqGRO915Ehjt75X0aozPwDWx2XhkyOkcNjuolPgcp/kBabeYwjnF+xqUbXOfqVT6CkYaRouJNnfLOpZUuAZz4eS1UkESXEEg==","GokFJ5l0uG4TWPZg.SEQeUEFvKe+Nl/NJ6BXQlrDayswWc3S4InICvA8Wo6lJhURCI2IA+zdpV43yOV3TQfnskzz4vAuw8vgQq79q5q+amQgink+JrcOBOQ==","lJ8aqSR64CoDCHrP.FmZVTfAFzyTeXIdWhWwxpZGHORKSUxY/qdECunbSPpVIURJksXmd+8xjsoYaSCs8hfpX1pYBDccf1l+Nh/ggkYb+zi7gHIOh8A==","WnactnpoWJabHliQ.KDU4t2g4M5amO+endvJ0OTJPpp0VP5/cf9K/h43oLlXVYItkkSNDsNTAC9Bsr8bPrXNj27PkJyFykqmVRLPihTQ+QXPCz715bfF+KS8zFbtdU7WtAQ==","H7WnTEFCqWQUq8Rb.8dVpk1VOndaZbyeBrnM7o54vtOz6Ks1deRQ7VmBKJUuV8SR3LxLZK1Vb/yuj5NOMEe4hSknpu/C7EL1XBiGccXoxgaz7iLzYRQwA","1WK8ICXEv/3Fc6W5.L9rnxTBYn26xmQW9snVMzlLwwuDAKc0qhIGtBM1ZAHjcI2qW30zIiKu88tlU21VFBkR5XtiL//MNNNoAuKrMt96t+Ma9ZYvYRW3x7AkK99+wHCO6zgdbz9UgtkZcfQ==","eW7GtDSMFnIT0Nyh.O9rxywpvWcm0VoKiwwmtRYssA0BTybcw7wudCkZN5VwBBVzKHQ8unJpCqt2CQsIQL1tqQpWkjajyNHoNmWjZijAnwF8nykLnLIqvJ1+seD9PZN7YXSY8KOjKrCDkGrxBgw5vNm38mApDj3Apzruz","YsZ+vn4uW5M006MW.qobV86/8JbQoh4q7KMpBqCfVAJUBjKmtiPY9YOd2AQYEh3CVDHd7ddEhKiuofNXWdtEUTy3+Vtd5mgcvbuVpIVq4sDMOLRhMOL5UZdcJL72aePl29eHHR2hpXSZDGNpHqoKkhhQVVot/sKk7WiNCW24=","j56nUof3SKCcci0D.EbIwyPrgODBL6ZUdFuDuHdpBMFMPSYCLl5sXGJKtEUA+NdKqHqG3NtH8/CExby8rdEX9/fneqzwyrW/H6n3QX6t7QSof8jlD26aREAkw7Z2jvJSp+W6FAg==","D4J3zOescXjxsSbk.SqupYTEnkGLo7LezYvYCMtPsvv74E3vlmgg9nM0haaTwUfmYdjG2/hxqHiSLo2U8QthUT9hceX+WPA3Sl+Np6VPA7NsnMTCFmySk1CWbpyfgJG5p5VbceSw=","zWBzui5ah9gxrjGy.raWCww/n1EKI0XhY9oBIQVjse2K0JGeizIf+/aJODn/CYUZCGyrxT4ddeAv2j0EGIqLY3MkXp/elkQgolLz9RTWU331bmS05rIoW/JAtqcTOiX13lw==","z1ymP2Ku7q4hpC3D.+uJdpefS1d2rY0guclIU81JMsnSMZk3P1LOMC6eisN8/nMlJVJODBLGvlXX4q8P1r0txEITo5iH6TuOBzPwOS+4r69Bkn7Ap4xxsuUp2PiHZ/2WkXbGHZvUoAHHRuFnOvZizNtpJaNnT3Tk4QaN66oK/X+6vvE2wAIGtugqPOHQe","QrHtBOyfruAw6fKQ.ybWJYujLobraFKDkY0SJlGPwGrD6RKj9B9Tan0jAbpud5LG4kIjKg9S378iEs/RxFaWoTJrse+YJLCXxEw27IgAVyujpmBZ1PGvUy8luk54adT2Suj1dSrO2a/tioYJDPg==","Z1FgfJYkjqvFaqxD.I1SVFdA2UlGvw5OBWvOBjo2S2uZGmdpYtaGmDz7gXjxaBJPddwl/3aM/PTzmz+yDsybRlCate6LBKhi1bKkCMh2yrGXn2VkTVuLX8HiUL35KTY+4Z6m5K9K9rbs7cDygjwkX6kwG9eVxl/vZ0i9mNPtLu6+oOr2dT+b+k6tjHISg+xHKtomd1/9eil8=","CQNiTdg4Ok7NOKlV.PZ7vb5UNaCmXhyMdTSVOKWwj6VXHSYees5ZAE1vMl0LqDECla+Sb5QhtsM3dfdA4J3/WSFchiPUUIYidA1iRqlRuVyAT/x5NGOAod74hDvww/Xh9nm4zr5QrGcTSf6oQoo4U2A+c7fBNzA+/VSMBSdxNXXH1cMjl6VNoEklsV+Te","gZZgHklwlo48vCKQ.vN8w/sgMwJ1MUSktT8GHsn3awyLbSn4hophtQSuoYoeSuq+795ciVuqHaNtynIHjpP0C7Bes4MqLfzVn/gEgwuwS+AKJtnawc8nLFd3midERHQg5OaE7/fbW/Z8KkNMDoKhM9tLt3Q==","nJrQFaOQI+EoQpz8.xgrGaN/uBou5dhyygXIXQLsE1b6xnRYzuXucALCJTWSCQnUuIlude96nhViSSY+ZTm2vJVDVUZrl0wiiqmX+SkI/0KroIJdYgre0/3UO2AuiEBWo9qZaz7jAvmg72npbsuYm8GHTQu9QsPeuU1qf+Jtzl3uebfJ1","AW9+7pdFue8zEU9V.JGl/K3ljkaHrGyFDkQ9aUcInzUgNgQ6iT92bYe7IG1dfUye+IS6i44mCsMt8mKtOzULkz6nsx79Pk567Dvx3fJxRnN713g==","Bf1hnb2AjijXqdI6.+06OfT7c8+hNsuEx4zLsIWf0D+8M5ym0AhHNEvHwWaAwl2qlWjUUXXjc6wlZIN8tRs172SwP69boQOwFmlKG13MZXrmp/IkR+3Yn6exaf17pfT1hevI63ReXzfqv89coHByMjJ0rcTQ8nXc0Wm2brfEpps6LUlfIvhCOcTwb7w==","5lOSLrTCdYqaEhGk.zAMqzyGkk6z3hLyP8jeTfrYcuMw3sDWXhujaHXNiDw1GZJMYEhDFY99btIHznEoor7bwByeD+v9MmDVn/HWz8bgJgrU4t2lIzTaxpyEWDJihLQ==","UOGpcYRf6s85PvDF.mfiOXe38vywcz8pGBZWT3fsoukIc/5J9GaK2BFBSKO6AacGaLS7j8r0t92mOLNLiLWPJMGqPsDO2InYRCxqXqua9lEUvdvO6RlkaO76k3kM0exAGTGvM5kEyIgFHfWwX5tO8rQctQpS+74bfOf+wt6bEFdSAZg==","IUYJMU82zDdkcA+T.j55YwOWhj4kLVaqr7ZAoZfqH0BkC7n2c2Be5uroTBRQFDmKnrGk6MYvSgoPRnpO2wTk46OIRtrnc/uM5NIx1dTw9ob/du4cBYRiPdANxlKn0yzksv92WoQkB3r4LpFelcaCezVRAXzXyKxiC","T9fRX+CIUxOAiV6d.teuxPoE7iVpgUFHgGqL5UV4zEGa3KaoYxVKT2orpAvY1QXTAZfq4YrMMXiz+X8OpKR5vT2JF0wTpD9ygHv9ny/BKHuWJSnaWDvQRsuBvVp4MXgtASKgJ2AFR9Ey1gVpn/PLRrpgenDG40F+lD+pGcDCcwg=="],"r":"pHDDR0qyDOoTR0/9.eAYXD3jVnbJjMs1XHHzf+JI2/n9/7qkNcOWDjIdf/IB6eEMsg5w4HUEOmhleGbwqlkzpDcC0zJXTPS6J7BOmgr7XiyJdFxD1v8+vy8mY+K3HU8d7HZ/4qiHXtCmwERxTHRyhczNpeGX1XgrjqNyK1yQv5JMdVPObRaxHcjmzxAssQnaTYxt2ZLJnVtnirwomV7zIO1uZEowtpVoQYQmw+9/zBdWRDbrOsscWhFe2hC3a9RQjMpPwdrESm0Yb+Ev7XYMYbra2DxEygGO4BIg7iEm9PAQbXNmW02RvCn9+q5V2BR4murICOyfugynKrVfg42yXQWp7WvvAbcY7QvHcOxmkXClwTmQMHlwMOV9EPtyrxjWFzmrtb1o4TuSl7NbqCJD8+pYr5/G1jIOaP6jlVgSqejXAxuYCmJDI78Uxx2NpcA3zI+KNX1cdWU+AE0EfgA80XGTrRX7LxIIKgQU8JQX3fIZbszJn5vifWvSMx50ieqUHNcZaiVbB3nM6Vauc0Q+utrYZx++WoObSiu/PP1Kc9gg1rpXQGBEOTQ4d/o7MmcgQKcpGi75oTBIH9zUyfwQPkb/CiD0C4HMswk+XcSiHxXsb8L/ZKqSs4Wj0ClHSycCBoTaG7HUxpxk4ecWzHfJXpocpYiKxp+3t9LeRKPn/Zi7BuvXHLIztzIbipxJnutK9R5KlgkIVbiKKIiPncTOmVw0VsgdGc2L3GgbKZ8s0JokQFoTcmN2MHYnaSBDa9RSzR4QP0K58RvrXgS7xQ8sLPz9IDesCxk9iB3+9yujkkMOyFwmQRe5vTJ+efDpEr7Rl35zxQ1wp5MPkVShJqbn73WAiHS0MP9VGhVw/vzSvrZ/v6iNNG+p5XBF9l0NuEqK+PMMU/uui4q+8FXZIrelSh83i4JuyWSsjURKPixpB8Qguavac1Ns4wewdHFnj8ObEKeHNJVSUZFioR/H/alfCHliKrCCtwSyU35WeRe9fgqeAiDhvU4rc0k3teZhwQiieVvqNWLjaUtJbk+ZtnhnhlhtQRaBkVYZD57hjRkHIWmZBEOUtBt7X9ZtptdUx93iyW6tIg3+lmuSZjcdfP9BwoTMeltRy+tC+PtN51bDLc2AepZQbvqbGGH8pnNi4WhPj09MfZe0LE1+e1KXkGtO3o5xeJeuk7nMsp3oYxPIKjQ=="};/*FIN*/
 const HASH = new URLSearchParams(location.hash.slice(1));
 const KEY_CLAVE = 'insulviento-clave';
-let FRASES = [];
+// Los días con reto, la frase va cifrada con la clave general + la palabra de ese día (la manda Sofi).
+let FRASES = [], RETOS = {}, CLAVE = '';
+const normalizar = s => (s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/\s+/g,'');
 function b64(s){ return Uint8Array.from(atob(s), c=>c.charCodeAt(0)) }
-async function descifrar(clave){
-  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(clave), 'PBKDF2', false, ['deriveKey']);
-  const key = await crypto.subtle.deriveKey({name:'PBKDF2', salt:b64(CIFRADO.salt), iterations:CIFRADO.iter, hash:'SHA-256'},
+async function derivar(pass){
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2', salt:b64(CIFRADO.salt), iterations:CIFRADO.iter, hash:'SHA-256'},
     base, {name:'AES-GCM', length:256}, false, ['decrypt']);
-  const dec = new TextDecoder();
-  return Promise.all(CIFRADO.f.map(async it=>{
-    const [iv, datos] = it.split('.');
-    return dec.decode(await crypto.subtle.decrypt({name:'AES-GCM', iv:b64(iv)}, key, b64(datos)));
-  }));
+}
+async function abrirSobre(key, item){
+  const [iv, datos] = item.split('.');
+  return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM', iv:b64(iv)}, key, b64(datos)));
+}
+async function descifrar(clave){
+  const key = await derivar(clave);
+  const retos = JSON.parse(await abrirSobre(key, CIFRADO.r)); // falla si la clave no es correcta
+  const frases = await Promise.all(CIFRADO.f.map((it,i)=> retos[i+1] ? null : abrirSobre(key, it)));
+  return { retos, frases };
+}
+// Intenta abrir la frase de un día de reto con la palabra que ha escrito
+async function probarPalabra(d, palabra){
+  try{ FRASES[d-1] = await abrirSobre(await derivar(CLAVE + '|' + normalizar(palabra)), CIFRADO.f[d-1]); return true }
+  catch(e){ return false }
 }
 function frase(d){ return FRASES[d-1] || '' }
+const retoPendiente = d => !!RETOS[d] && !FRASES[d-1];
 // orden de las casillas en la cuadrícula (desordenado, como los calendarios de verdad)
 const ORDEN = [7,18,3,12, 24,15,9, 21,5,14,20, 2,28,10,33, 13,4,31, 19,11,35,26, 37,23,8, 22,16,1,30, 6,34,17,27, 25,36,29,32];
 const GRANDES = [24,31,37]; // casillas dobles
@@ -504,15 +570,180 @@ function tocar(d,el){
   } else abrirCarta(d);
 }
 
-function abrirCarta(d){
-  document.getElementById('mDayLbl').textContent = ESPECIALES[d] || mesDe(d);
-  document.getElementById('mNum').textContent = numDia(d);
-  document.getElementById('mPhrase').textContent = frase(d) || '🎁 Frase en camino… (pendiente de elegir)';
-  document.getElementById('mClose').textContent = d===37 ? 'Felices Reyes a ti también' : 'Vale, me lo merezco';
-  document.getElementById('modal').classList.add('show');
+/* ---- pequeño almacén para lo que se guarda en el móvil ---- */
+function guardado(clave, porDefecto){
+  let copia = porDefecto;
+  return {
+    get(){ try{ const v = localStorage.getItem(clave); return v ? JSON.parse(v) : porDefecto }catch(e){ return copia } },
+    set(v){ copia = v; try{ localStorage.setItem(clave, JSON.stringify(v)) }catch(e){} }
+  };
 }
-document.getElementById('mClose').onclick = ()=>document.getElementById('modal').classList.remove('show');
-document.getElementById('modal').onclick = e=>{ if(e.target.id==='modal') e.currentTarget.classList.remove('show') };
+const palabras = guardado('insulviento-retos', {});    // { día: palabra } de los retos superados
+const rascadas = guardado('insulviento-rascadas', []); // días ya rascados
+const sonidoPref = guardado('insulviento-sonido', true);
+
+const $ = id => document.getElementById(id);
+let cartaDia = 0, intentosReto = 0;
+function abrirCarta(d){
+  cartaDia = d;
+  const reto = retoPendiente(d), carta = $('carta');
+  carta.classList.toggle('reto', reto);
+  $('mSello').hidden = !reto;
+  $('mSuperado').hidden = !(RETOS[d] && !reto);
+  $('mDayLbl').textContent = ESPECIALES[d] || mesDe(d);
+  $('mNum').textContent = numDia(d);
+  $('mReto').hidden = !reto;
+  $('mFraseBox').hidden = reto;
+  if (reto){
+    $('mRetoTxt').textContent = RETOS[d];
+    $('mPalabra').value = ''; $('mMsg').textContent = ''; intentosReto = 0;
+    $('mClose').textContent = 'Luego lo hago';
+  } else {
+    $('mPhrase').textContent = frase(d) || '🎁 Frase en camino…';
+    $('mClose').textContent = d===37 ? 'Felices Reyes a ti también' : 'Vale, me lo merezco';
+  }
+  $('modal').classList.add('show');
+  if (!reto) prepararRasca(d);
+}
+$('mClose').onclick = ()=>$('modal').classList.remove('show');
+$('modal').onclick = e=>{ if(e.target.id==='modal') e.currentTarget.classList.remove('show') };
+
+/* ---- reto: mandar la prueba y escribir la palabra ---- */
+const FALLOS = ['Esa no es. ¿Has hecho el reto o qué?', 'Que no. Sin visto bueno no hay frase.',
+  'Te estoy viendo intentar adivinarla… 👀', 'Queda usted detenida por intento de fraude. 🚓'];
+$('mWa').onclick = ()=>{
+  const txt = `🎯 Reto del ${fechaTexto(cartaDia)}: ¡hecho! Te mando la prueba 👇`;
+  window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank');
+};
+$('mForm').onsubmit = async e=>{
+  e.preventDefault();
+  audio(); // activa el sonido con este toque (necesario en iPhone)
+  const v = $('mPalabra').value, msg = $('mMsg'), carta = $('carta');
+  if (!normalizar(v)){ msg.textContent = 'Escribe la palabra que te ha mandado Sofi.'; return }
+  msg.textContent = 'Comprobando…';
+  if (await probarPalabra(cartaDia, v)){
+    const p = palabras.get(); p[cartaDia] = normalizar(v); palabras.set(p);
+    carta.classList.remove('entra'); void carta.offsetWidth; carta.classList.add('entra');
+    abrirCarta(cartaDia);
+  } else {
+    msg.textContent = FALLOS[Math.min(intentosReto++, FALLOS.length-1)];
+    carta.classList.remove('shake'); void carta.offsetWidth; carta.classList.add('shake');
+  }
+};
+
+/* ---- rasca y gana ---- */
+const capa = $('capa'), zonaRasca = $('rasca'), cc = capa.getContext('2d');
+let rascando = false, ultimo = null, destapada = true, trazos = 0;
+function prepararRasca(d){
+  if (!frase(d) || rascadas.get().includes(d)){ // ya rascada antes: se ve directamente
+    capa.classList.add('fuera'); destapada = true; $('pista').textContent = ''; return;
+  }
+  destapada = false; capa.classList.remove('fuera');
+  requestAnimationFrame(tapar);
+}
+function tapar(){
+  const w = zonaRasca.offsetWidth, h = zonaRasca.offsetHeight, dpr = devicePixelRatio || 1;
+  capa.width = w*dpr; capa.height = h*dpr; cc.setTransform(dpr,0,0,dpr,0,0);
+  cc.globalCompositeOperation = 'source-over';
+  const g = cc.createLinearGradient(0,0,w,h);
+  g.addColorStop(0,'#f4d683'); g.addColorStop(.45,'#d4a63a'); g.addColorStop(.55,'#f6e2a2'); g.addColorStop(1,'#b8892a');
+  cc.fillStyle = g; cc.fillRect(0,0,w,h);
+  for (let i=0;i<240;i++){ cc.fillStyle = `rgba(255,255,255,${Math.random()*.25})`; cc.fillRect(Math.random()*w, Math.random()*h, 1.5, 1.5) }
+  cc.fillStyle = 'rgba(94,11,23,.85)'; cc.textAlign = 'center'; cc.textBaseline = 'middle';
+  cc.font = "900 20px 'Cinzel Decorative', serif"; cc.fillText('✦ RASCA AQUÍ ✦', w/2, h/2-8);
+  cc.font = "600 12px Mulish, sans-serif"; cc.fillText(RETOS[cartaDia] ? 'te lo has ganado (más o menos)' : 'tu verdad del día', w/2, h/2+16);
+  trazos = 0; $('pista').textContent = '👆 Rasca la zona dorada';
+}
+function posRasca(e){ // corrige el tamaño mientras la carta hace la animación de entrada
+  const r = capa.getBoundingClientRect();
+  return { x:(e.clientX-r.left)*capa.offsetWidth/r.width, y:(e.clientY-r.top)*capa.offsetHeight/r.height };
+}
+function rascar(p){
+  cc.globalCompositeOperation = 'destination-out'; cc.lineCap = 'round'; cc.lineJoin = 'round'; cc.lineWidth = 38;
+  cc.beginPath(); cc.moveTo((ultimo||p).x, (ultimo||p).y); cc.lineTo(p.x, p.y); cc.stroke();
+  ultimo = p; if (++trazos % 6 === 0) comprobarRasca();
+}
+function comprobarRasca(){
+  if (destapada) return;
+  const d = cc.getImageData(0,0,capa.width,capa.height).data; let vacios = 0, total = 0;
+  for (let i=3; i<d.length; i+=4*40){ total++; if (d[i] < 40) vacios++ }
+  if (vacios/total > .5){
+    destapada = true; capa.classList.add('fuera'); $('pista').textContent = '';
+    try{ getSelection().removeAllRanges() }catch(e){}
+    const r = rascadas.get(); if (!r.includes(cartaDia)){ r.push(cartaDia); rascadas.set(r) }
+    badum(); celebrar(cartaDia);
+  }
+}
+capa.addEventListener('pointerdown', e=>{ if (destapada) return; rascando = true; ultimo = null; capa.setPointerCapture(e.pointerId); audio(); rascar(posRasca(e)) });
+capa.addEventListener('pointermove', e=>{ if (rascando && !destapada) rascar(posRasca(e)) });
+['pointerup','pointercancel'].forEach(ev=>capa.addEventListener(ev, ()=>{ rascando = false; ultimo = null; comprobarRasca() }));
+
+/* ---- sonido: ba-dum-tss (se genera en el navegador, sin archivos) ---- */
+let ac;
+function audio(){
+  try{ ac = ac || new (window.AudioContext||window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume() }catch(e){}
+  return ac;
+}
+function badum(){
+  const a = audio(); if (!a || !sonidoPref.get()) return;
+  const t = a.currentTime;
+  [[0,170],[.18,120]].forEach(([dt,fr])=>{
+    const o = a.createOscillator(), g = a.createGain(), k = t+dt;
+    o.frequency.setValueAtTime(fr,k); o.frequency.exponentialRampToValueAtTime(45,k+.25);
+    g.gain.setValueAtTime(.9,k); g.gain.exponentialRampToValueAtTime(.001,k+.3);
+    o.connect(g).connect(a.destination); o.start(k); o.stop(k+.32);
+  });
+  const k = t+.42, b = a.createBuffer(1, a.sampleRate*1.3, a.sampleRate), ch = b.getChannelData(0);
+  for (let i=0;i<ch.length;i++) ch[i] = Math.random()*2-1;
+  const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(); s.buffer = b;
+  f.type = 'highpass'; f.frequency.value = 6500;
+  g.gain.setValueAtTime(.55,k); g.gain.exponentialRampToValueAtTime(.001,k+1.2);
+  s.connect(f).connect(g).connect(a.destination); s.start(k); s.stop(k+1.3);
+}
+function pintarSonido(){ $('sonido').textContent = sonidoPref.get() ? '🔊' : '🔇' }
+$('sonido').onclick = ()=>{ sonidoPref.set(!sonidoPref.get()); pintarSonido(); toast(sonidoPref.get() ? '🔊 Sonido activado' : '🔇 Sonido apagado') };
+pintarSonido();
+
+/* ---- confeti (días especiales) y lluvia de carbón (21 dic y 4 ene) ---- */
+const DIAS_CARBON = [21, 35];
+const cv = $('confeti'), cx = cv.getContext('2d');
+let piezas = [], animando = false;
+function ajustarConfeti(){ const r = devicePixelRatio || 1; cv.width = innerWidth*r; cv.height = innerHeight*r; cx.setTransform(r,0,0,r,0,0) }
+addEventListener('resize', ajustarConfeti); ajustarConfeti();
+function celebrar(d){
+  if (DIAS_CARBON.includes(d)) lanzar('carbon');
+  else if (ESPECIALES[d]) lanzar('confeti');
+}
+function lanzar(tipo){
+  const colores = ['#c41e3a','#f4d683','#d4a63a','#1f6e43','#2a8a55','#ffffff','#e0334f'];
+  const n = tipo === 'carbon' ? 45 : 160;
+  for (let i=0;i<n;i++){
+    piezas.push(tipo === 'carbon'
+      ? { tipo, x:Math.random()*innerWidth, y:-20-Math.random()*innerHeight*.6, vx:(Math.random()-.5)*.6, vy:2+Math.random()*2.5,
+          r:7+Math.random()*9, rot:Math.random()*6, vr:(Math.random()-.5)*.08, lados:5+(Math.random()*3|0), sem:Math.random() }
+      : { tipo, x:innerWidth/2+(Math.random()-.5)*80, y:innerHeight*.55, vx:(Math.random()-.5)*14, vy:-9-Math.random()*9,
+          w:6+Math.random()*6, h:8+Math.random()*8, rot:Math.random()*6, vr:(Math.random()-.5)*.35, c:colores[i%colores.length] });
+  }
+  if (!animando){ animando = true; requestAnimationFrame(pasoConfeti) }
+}
+function pasoConfeti(){
+  cx.clearRect(0,0,innerWidth,innerHeight);
+  for (const p of piezas){
+    if (p.tipo === 'carbon') p.vy += .05; else { p.vy += .28; p.vx *= .985 }
+    p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+    cx.save(); cx.translate(p.x,p.y); cx.rotate(p.rot);
+    if (p.tipo === 'carbon'){
+      cx.beginPath();
+      for (let k=0;k<p.lados;k++){ const an = k/p.lados*Math.PI*2, rr = p.r*(.7+((p.sem*97*(k+1))%1)*.5); cx.lineTo(Math.cos(an)*rr, Math.sin(an)*rr) }
+      cx.closePath(); cx.fillStyle = '#1b1b1f'; cx.fill(); cx.strokeStyle = '#3a3a42'; cx.lineWidth = 1.5; cx.stroke();
+    } else {
+      cx.fillStyle = p.c; cx.fillRect(-p.w/2, -p.h/2, p.w, p.h*Math.abs(Math.cos(p.rot*2)));
+    }
+    cx.restore();
+  }
+  piezas = piezas.filter(p=>p.y < innerHeight+40);
+  if (piezas.length) requestAnimationFrame(pasoConfeti); else { animando = false; cx.clearRect(0,0,innerWidth,innerHeight) }
+}
 
 /* ---- ranking: lista de frases abiertas que se ordena arrastrando ---- */
 const KEY_ORDEN = 'insulviento-ranking';
@@ -638,7 +869,11 @@ function cerrarPuerta(){
 const pv = document.getElementById('pv'), pvLbl = document.getElementById('pvLbl');
 function etiqueta(v){ return v==0 ? '30 de noviembre' : v>TOTAL ? '7 de enero' : fechaTexto(v) }
 pv.oninput = ()=>{ simulado = +pv.value; pvLbl.textContent = etiqueta(simulado); pintar() };
-document.getElementById('pvReset').onclick = ()=>{ abiertas = new Set(); store.set([]); ordenGuardado.set([]); pintar(); toast('Casillas cerradas y ranking borrado') };
+document.getElementById('pvReset').onclick = ()=>{
+  abiertas = new Set(); store.set([]); ordenGuardado.set([]); palabras.set({}); rascadas.set([]);
+  for (const d of Object.keys(RETOS)) FRASES[d-1] = null; // vuelven a quedar bajo llave
+  pintar(); toast('Casillas, retos y ranking borrados');
+};
 if (!MODO_MAQUETA) document.getElementById('preview').remove();
 
 /* ---- nieve ---- */
@@ -669,8 +904,12 @@ if ('serviceWorker' in navigator) {
 async function desbloquear(c){
   c = (c||'').trim().toLowerCase();
   if (!c) return false;
-  try{ FRASES = await descifrar(c) }catch(e){ return false }
+  try{ const r = await descifrar(c); FRASES = r.frases; RETOS = r.retos; CLAVE = c }catch(e){ return false }
   try{ localStorage.setItem(KEY_CLAVE, c) }catch(e){}
+  // recuperar los retos que ya había superado
+  const p = palabras.get();
+  for (const [d, palabra] of Object.entries(p)) if (!(await probarPalabra(+d, palabra))) delete p[d];
+  palabras.set(p);
   return true;
 }
 (async ()=>{
