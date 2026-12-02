@@ -1,6 +1,6 @@
 // Cifra las frases y los retos y los mete en index.html.
 // Uso:  node cifrar.mjs
-// frases.txt, retos.txt, codigos.txt y clave.txt NO se suben a GitHub (están en .gitignore).
+// frases.txt, retos.txt, codigos.txt, clave.txt y aviso.txt NO se suben a GitHub (están en .gitignore).
 //
 // - Las frases normales se cifran con la clave general (clave.txt).
 // - Los días con reto, la frase se cifra con la clave general + la palabra de ese día (codigos.txt):
@@ -54,11 +54,14 @@ function cifrar(key, texto){
 const key = derivar(clave);
 const f = frases.map((texto, i) => cifrar(retos[i + 1] ? derivar(clave + '|' + codigos[i + 1]) : key, texto));
 const r = cifrar(key, JSON.stringify(retos));
-const bloque = `const CIFRADO = ${JSON.stringify({ salt: salt.toString('base64'), iter: ITER, f, r })};`;
+// Canal de ntfy para avisarte cuando abra una casilla (opcional, aviso.txt)
+const aviso = fs.existsSync('aviso.txt') ? fs.readFileSync('aviso.txt', 'utf8').trim() : '';
+const a = aviso ? cifrar(key, aviso) : undefined;
+const bloque = `const CIFRADO = ${JSON.stringify({ salt: salt.toString('base64'), iter: ITER, f, r, a })};`;
 
 // 4) Sustituir en index.html entre los marcadores
 const html = fs.readFileSync('index.html', 'utf8');
 const re = /\/\*CIFRADO\*\/[\s\S]*?\/\*FIN\*\//;
 if (!re.test(html)) throw new Error('No encuentro los marcadores /*CIFRADO*/ … /*FIN*/ en index.html');
 fs.writeFileSync('index.html', html.replace(re, () => `/*CIFRADO*/${bloque}/*FIN*/`));
-console.log(`${frases.length} frases cifradas (${Object.keys(retos).length} con reto) en index.html`);
+console.log(`${frases.length} frases cifradas (${Object.keys(retos).length} con reto) en index.html${aviso ? ' · avisos activados' : ''}`);

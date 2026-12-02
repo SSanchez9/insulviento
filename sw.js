@@ -1,6 +1,6 @@
 // Guarda la app para que funcione sin conexión.
 // Si cambias algo, sube el número de versión para que se actualice en su móvil.
-const CACHE = 'adviento-v24';
+const CACHE = 'adviento-v25';
 const ARCHIVOS = [
   './',
   './index.html',
@@ -24,7 +24,7 @@ self.addEventListener('activate', e => {
 
 // Primero internet (para recibir cambios); si no hay conexión, la copia guardada.
 self.addEventListener('fetch', e => {
-  if (e.request.method !== 'GET') return;
+  if (e.request.method !== 'GET' || e.request.cache === 'no-store') return;
   e.respondWith(
     fetch(e.request)
       .then(res => {
