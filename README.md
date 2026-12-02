@@ -16,7 +16,11 @@ La primera vez que se abra desde la pantalla de inicio puede pedir la clave.
 Algunos días, antes de ver la frase hay que cumplir un reto. Cuando quien lo hizo da el visto bueno,
 manda una palabra clave; al escribirla se desbloquea la frase (va cifrada también con esa palabra).
 
+## Avisos y respuestas
+Cuando abre una casilla, o contesta con «Esto no se queda así», llega una notificación a la app **ntfy**.
+El canal (`aviso.txt`) y el número para los botones de WhatsApp (`telefono.txt`) van cifrados con la clave y no se suben a GitHub.
+
 ## Cambiar frases o retos (solo en el ordenador de quien lo hizo)
 1. Editar `frases.txt` (una frase por línea), `retos.txt` (`día | texto`) o `codigos.txt` (`día = palabra`). Ninguno se sube a GitHub.
 2. Ejecutar `node cifrar.mjs`, que usa la clave de `clave.txt` (tampoco se sube).
-3. Subir la versión en `sw.js` (`adviento-vN` → `adviento-vN+1`) y subir los cambios.
+3. Subir la versión en `sw.js` y en `VERSION` de `index.html` (`adviento-vN` → `adviento-vN+1`, las dos iguales) y subir los cambios. La app se recarga sola al volver a abrirla.
