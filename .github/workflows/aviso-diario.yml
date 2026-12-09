@@ -1,0 +1,27 @@
+name: Aviso diario
+
+on:
+  schedule:
+    - cron: '0 8 * * *'    # 9:00 en España (invierno, la hora va en UTC). GitHub puede retrasarlo unos minutos.
+  workflow_dispatch:         # botón «Run workflow» para probarlo a mano
+    inputs:
+      forzar:
+        description: 'Mandarlo aunque hoy no haya casilla'
+        type: boolean
+        default: true
+
+jobs:
+  avisar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install --no-save --no-package-lock web-push@3
+      - run: node avisar.mjs
+        env:
+          VAPID_PUBLICA: ${{ secrets.VAPID_PUBLICA }}
+          VAPID_PRIVADA: ${{ secrets.VAPID_PRIVADA }}
+          SUSCRIPCIONES: ${{ secrets.SUSCRIPCIONES }}
+          FORZAR: ${{ inputs.forzar }}

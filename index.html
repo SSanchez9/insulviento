@@ -403,7 +403,8 @@
   <div class="status" id="status"></div>
   <div class="botonera">
     <button class="rank-btn" id="rankOpen">🏆 Mi ranking</button>
-    <a class="rank-btn" id="recordar" href="recordatorio.ics">📅 Recuérdamelo cada día</a>
+    <button class="rank-btn" id="avisame" hidden>🔔 Avísame cada día</button>
+    <a class="rank-btn" id="recordar" href="recordatorio.ics" target="_blank" rel="noopener">📅 Recuérdamelo cada día</a>
   </div>
   <button class="sonido" id="sonido" aria-label="Sonido">🔊</button>
   <div class="grid" id="grid"></div>
@@ -784,6 +785,46 @@ function badum(){
 function pintarSonido(){ $('sonido').textContent = sonidoPref.get() ? '🔊' : '🔇' }
 $('recordar').onclick = ()=>setTimeout(()=>toast('📅 Pulsa «Añadir» y te aviso cada día a las 9:00'), 300);
 $('sonido').onclick = ()=>{ sonidoPref.set(!sonidoPref.get()); pintarSonido();
+
+/* ---- avisos al móvil (Web Push): solo con la app instalada en la pantalla de inicio ---- */
+/* La suscripción te llega por ntfy; la copias al secreto SUSCRIPCIONES de GitHub y
+   la tarea diaria (.github/workflows/aviso-diario.yml) le manda el aviso cada mañana. */
+const VAPID_PUBLICA = 'BAB-Kmcn9z2I9pqBm1_j8IJ-iUbRerNf9aA1UD4K95sQuW-O-h9MGtqLZnlRKOY28EGWxNPx-72D1lUL_Tnn7LQ';
+const KEY_SUSCRIPCION = 'insulviento-suscripcion';
+const pushPosible = ()=> 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+async function suscripcionActual(){
+  if (!pushPosible() || Notification.permission !== 'granted') return null;
+  try{ return await (await navigator.serviceWorker.ready).pushManager.getSubscription() }catch(e){ return null }
+}
+// Te manda la suscripción si es nueva o ha cambiado (iPhone a veces la renueva)
+async function enviarSuscripcion(sub){
+  const json = JSON.stringify(sub);
+  if (localStorage.getItem(KEY_SUSCRIPCION) === json) return true;
+  const ok = await ntfy(json, '🔔 Alba ha activado los avisos (cópialo a SUSCRIPCIONES en GitHub)', 'bell');
+  if (ok) try{ localStorage.setItem(KEY_SUSCRIPCION, json) }catch(e){}
+  return ok;
+}
+async function pintarAvisos(){
+  const sub = await suscripcionActual();
+  const ofrecer = pushPosible() && Notification.permission === 'default';
+  $('avisame').hidden = !ofrecer;
+  $('recordar').hidden = ofrecer || !!sub;   // el calendario queda de plan B si no hay avisos
+  if (sub && AVISO) enviarSuscripcion(sub);
+}
+$('avisame').onclick = async ()=>{
+  try{
+    const permiso = await Notification.requestPermission();
+    if (permiso !== 'granted'){ toast('Vale, sin avisos. Luego no llores.'); pintarAvisos(); return }
+    const reg = await navigator.serviceWorker.ready;
+    const sub = await reg.pushManager.getSubscription() || await reg.pushManager.subscribe({
+      userVisibleOnly: true,
+      applicationServerKey: Uint8Array.from(atob(VAPID_PUBLICA.replace(/-/g,'+').replace(/_/g,'/')), c=>c.charCodeAt(0))
+    });
+    await enviarSuscripcion(sub);
+    toast('🔔 Hecho. Cada mañana te aviso de que te toca insulto.');
+  }catch(e){ toast('No he podido activar los avisos. Prueba otra vez en un rato.') }
+  pintarAvisos();
+};
   if (sonidoPref.get()) audio(); else try{ if (navigator.audioSession) navigator.audioSession.type = 'auto' }catch(e){}
   toast(sonidoPref.get() ? '🔊 Sonido activado' : '🔇 Sonido apagado') };
 pintarSonido();
@@ -980,7 +1021,7 @@ document.addEventListener('visibilitychange', ()=>{ if(document.hidden) cerrarPu
 
 /* ---- si he subido una versión nueva, recargar sola al volver a la app ---- */
 /* (VERSION tiene que coincidir con CACHE de sw.js: súbelos juntos) */
-const VERSION = 'adviento-v28';
+const VERSION = 'adviento-v29';
 async function buscarVersion(){
   try{
     const txt = await (await fetch('sw.js?t='+Date.now(), {cache:'no-store'})).text();
@@ -1017,7 +1058,7 @@ async function desbloquear(c){
     history.replaceState(null, '', location.pathname + location.search + (h ? '#'+h : ''));
   }
   if (!c){ try{ c = localStorage.getItem(KEY_CLAVE) }catch(e){} }
-  if (await desbloquear(c)){ pintar(); return }
+  if (await desbloquear(c)){ pintar(); pintarAvisos(); return }
   document.getElementById('lock').classList.add('show');
 })();
 document.getElementById('lockForm').onsubmit = async e=>{
@@ -1025,7 +1066,7 @@ document.getElementById('lockForm').onsubmit = async e=>{
   const f = e.currentTarget, err = document.getElementById('lockErr');
   err.textContent = 'Comprobando…';
   if (await desbloquear(document.getElementById('lockIn').value)){
-    document.getElementById('lock').classList.remove('show'); err.textContent = ''; pintar();
+    document.getElementById('lock').classList.remove('show'); err.textContent = ''; pintar(); pintarAvisos();
   } else {
     err.textContent = 'Esa no es. Prueba otra vez.';
     f.classList.remove('shake'); void f.offsetWidth; f.classList.add('shake');

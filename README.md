@@ -20,6 +20,13 @@ manda una palabra clave; al escribirla se desbloquea la frase (va cifrada tambi�
 Cuando abre una casilla, o contesta con «Esto no se queda así», llega una notificación a la app **ntfy**.
 El canal (`aviso.txt`) y el número para los botones de WhatsApp (`telefono.txt`) van cifrados con la clave y no se suben a GitHub.
 
+## Aviso diario en el móvil
+Con la app instalada en la pantalla de inicio sale el botón «🔔 Avísame cada día». Al aceptar, su suscripción llega a ntfy.
+Hay que copiarla al secreto `SUSCRIPCIONES` del repositorio en GitHub (Settings → Secrets and variables → Actions), junto con
+`VAPID_PUBLICA` y `VAPID_PRIVADA` (están en `vapid.txt`, que no se sube). La tarea `.github/workflows/aviso-diario.yml`
+manda el aviso cada mañana del 1 de diciembre al 6 de enero; se puede probar a mano con «Run workflow» en la pestaña Actions.
+Varias suscripciones (por ejemplo la tuya para probar): una por línea en `SUSCRIPCIONES`.
+
 ## Cambiar frases o retos (solo en el ordenador de quien lo hizo)
 1. Editar `frases.txt` (una frase por línea), `retos.txt` (`día | texto`) o `codigos.txt` (`día = palabra`). Ninguno se sube a GitHub.
 2. Ejecutar `node cifrar.mjs`, que usa la clave de `clave.txt` (tampoco se sube).

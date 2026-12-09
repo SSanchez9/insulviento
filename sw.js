@@ -1,6 +1,6 @@
 // Guarda la app para que funcione sin conexión.
 // Si cambias algo, sube el número de versión para que se actualice en su móvil.
-const CACHE = 'adviento-v28';
+const CACHE = 'adviento-v29';
 const ARCHIVOS = [
   './',
   './index.html',
@@ -25,6 +25,7 @@ self.addEventListener('activate', e => {
 // Primero internet (para recibir cambios); si no hay conexión, la copia guardada.
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET' || e.request.cache === 'no-store') return;
+  if (new URL(e.request.url).pathname.endsWith('.ics')) return; // el calendario lo abre el sistema, sin pasar por aquí
   e.respondWith(
     fetch(e.request)
       .then(res => {
@@ -34,4 +35,25 @@ self.addEventListener('fetch', e => {
       })
       .catch(() => caches.match(e.request).then(r => r || caches.match('./index.html')))
   );
+});
+
+// Aviso diario (lo manda la tarea de GitHub con web push)
+self.addEventListener('push', e => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (err) { d = { body: e.data && e.data.text() }; }
+  e.waitUntil(self.registration.showNotification(d.title || 'Insulviento 🎄', {
+    body: d.body || 'Ya puedes abrir tu insulto de hoy. No llores.',
+    icon: 'icons/icon-192.png',
+    tag: 'insulviento-diario',
+    data: { url: d.url || './' }
+  }));
+});
+
+// Al tocar la notificación, abrir la app (o traerla delante si ya estaba abierta)
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  e.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then(ventanas => {
+    for (const v of ventanas) if ('focus' in v) return v.focus();
+    return clients.openWindow(e.notification.data.url);
+  }));
 });
