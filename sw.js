@@ -1,6 +1,6 @@
 // Guarda la app para que funcione sin conexión.
 // Si cambias algo, sube el número de versión para que se actualice en su móvil.
-const CACHE = 'adviento-v30';
+const CACHE = 'adviento-v31';
 const ARCHIVOS = [
   './',
   './index.html',
@@ -27,7 +27,8 @@ self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET' || e.request.cache === 'no-store') return;
   if (new URL(e.request.url).pathname.endsWith('.ics')) return; // el calendario lo abre el sistema, sin pasar por aquí
   e.respondWith(
-    fetch(e.request)
+    // la página siempre se pide fresca (sin la copia de 10 min del navegador)
+    (e.request.mode === 'navigate' ? fetch(e.request.url, { cache: 'no-cache' }) : fetch(e.request))
       .then(res => {
         const copia = res.clone();
         caches.open(CACHE).then(c => c.put(e.request, copia)).catch(() => {});

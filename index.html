@@ -408,7 +408,7 @@
   </div>
   <button class="sonido" id="sonido" aria-label="Sonido">🔊</button>
   <div class="grid" id="grid"></div>
-  <footer>Hecho con amor, paciencia y bastante rencor navideño ✦</footer>
+  <footer>Hecho con amor, paciencia y bastante rencor navideño ✦<br><small id="version" style="opacity:.45"></small></footer>
 </main>
 
 <!-- ============ CARTA ============ -->
@@ -1034,7 +1034,7 @@ document.addEventListener('visibilitychange', ()=>{ if(document.hidden) cerrarPu
 
 /* ---- si he subido una versión nueva, recargar sola al volver a la app ---- */
 /* (VERSION tiene que coincidir con CACHE de sw.js: súbelos juntos) */
-const VERSION = 'adviento-v30';
+const VERSION = 'adviento-v31';
 async function buscarVersion(){
   try{
     const txt = await (await fetch('sw.js?t='+Date.now(), {cache:'no-store'})).text();
@@ -1044,6 +1044,8 @@ async function buscarVersion(){
     location.replace(location.pathname + '?v=' + nueva + location.hash);
   }catch(e){}   // sin conexión: seguir con la que hay
 }
+$('version').textContent = VERSION.replace('adviento-', '');
+buscarVersion(); // también al abrirla, no solo al volver a ella
 window.addEventListener('pageshow', e=>{ if(e.persisted){ cerrarPuerta(); pintar() } });
 
 /* ---- PWA: funciona sin conexión ---- */
