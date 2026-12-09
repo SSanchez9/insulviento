@@ -786,6 +786,10 @@ function pintarSonido(){ $('sonido').textContent = sonidoPref.get() ? '🔊' : '
 $('recordar').onclick = ()=>setTimeout(()=>toast('📅 Pulsa «Añadir» y te aviso cada día a las 9:00'), 300);
 $('sonido').onclick = ()=>{ sonidoPref.set(!sonidoPref.get()); pintarSonido();
 
+  if (sonidoPref.get()) audio(); else try{ if (navigator.audioSession) navigator.audioSession.type = 'auto' }catch(e){}
+  toast(sonidoPref.get() ? '🔊 Sonido activado' : '🔇 Sonido apagado') };
+pintarSonido();
+
 /* ---- avisos al móvil (Web Push): solo con la app instalada en la pantalla de inicio ---- */
 /* La suscripción te llega por ntfy; la copias al secreto SUSCRIPCIONES de GitHub y
    la tarea diaria (.github/workflows/aviso-diario.yml) le manda el aviso cada mañana. */
@@ -849,9 +853,6 @@ $('avisame').onclick = async ()=>{
   }catch(e){ toast('No he podido activar los avisos (' + (e.message || e) + '). Prueba otra vez en un rato.', 6000) }
   pintarAvisos();
 };
-  if (sonidoPref.get()) audio(); else try{ if (navigator.audioSession) navigator.audioSession.type = 'auto' }catch(e){}
-  toast(sonidoPref.get() ? '🔊 Sonido activado' : '🔇 Sonido apagado') };
-pintarSonido();
 
 /* ---- confeti (días especiales) y lluvia de carbón (21 dic y 4 ene) ---- */
 const DIAS_CARBON = [21, 35];
@@ -1045,7 +1046,7 @@ document.addEventListener('visibilitychange', ()=>{ if(document.hidden) cerrarPu
 
 /* ---- si he subido una versión nueva, recargar sola al volver a la app ---- */
 /* (VERSION tiene que coincidir con CACHE de sw.js: súbelos juntos) */
-const VERSION = 'adviento-v33';
+const VERSION = 'adviento-v34';
 async function buscarVersion(){
   try{
     const txt = await (await fetch('sw.js?t='+Date.now(), {cache:'no-store'})).text();
