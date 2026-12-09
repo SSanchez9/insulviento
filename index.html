@@ -804,14 +804,27 @@ async function enviarSuscripcion(sub){
   if (ok) try{ localStorage.setItem(KEY_SUSCRIPCION, json) }catch(e){}
   return ok;
 }
+const esIphone = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const instalada = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+// Por qué no se pueden activar los avisos aquí (null = sí se puede)
+function motivoSinAvisos(){
+  if (pushPosible()) return Notification.permission === 'denied'
+    ? 'Tienes las notificaciones bloqueadas. Actívalas en Ajustes → Notificaciones → Insulviento.' : null;
+  if (esIphone && !instalada) return '📲 Primero instálala: en Safari, Compartir → «Añadir a pantalla de inicio», y ábrela desde el icono.';
+  if (esIphone) return 'Tu iPhone es demasiado antiguo para avisos (necesita iOS 16.4 o más). Usa el botón del calendario.';
+  return 'Este navegador no permite avisos. Usa el botón del calendario.';
+}
 async function pintarAvisos(){
   const sub = await suscripcionActual();
-  const ofrecer = pushPosible() && Notification.permission === 'default';
-  $('avisame').hidden = !ofrecer;
-  $('recordar').hidden = ofrecer || !!sub;   // el calendario queda de plan B si no hay avisos
+  const motivo = motivoSinAvisos();
+  const activable = !motivo && Notification.permission === 'default';
+  $('avisame').hidden = !!sub || !(activable || esIphone);   // en iPhone siempre se ofrece (y explica qué falta)
+  $('recordar').hidden = activable || !!sub;                 // el calendario queda de plan B si no hay avisos
   if (sub && AVISO) enviarSuscripcion(sub);
 }
 $('avisame').onclick = async ()=>{
+  const motivo = motivoSinAvisos();
+  if (motivo){ toast(motivo, 6000); return }
   try{
     const permiso = await Notification.requestPermission();
     if (permiso !== 'granted'){ toast('Vale, sin avisos. Luego no llores.'); pintarAvisos(); return }
@@ -964,9 +977,9 @@ document.getElementById('rankClose').onclick = ()=>document.getElementById('rank
 document.getElementById('rank').onclick = e=>{ if(e.target.id==='rank') e.currentTarget.classList.remove('show') };
 
 let tt;
-function toast(t){
+function toast(t, ms=2400){
   const el = document.getElementById('toast'); el.textContent = t; el.classList.add('show');
-  clearTimeout(tt); tt = setTimeout(()=>el.classList.remove('show'), 2400);
+  clearTimeout(tt); tt = setTimeout(()=>el.classList.remove('show'), ms);
 }
 
 /* ---- portada ---- */
@@ -1021,7 +1034,7 @@ document.addEventListener('visibilitychange', ()=>{ if(document.hidden) cerrarPu
 
 /* ---- si he subido una versión nueva, recargar sola al volver a la app ---- */
 /* (VERSION tiene que coincidir con CACHE de sw.js: súbelos juntos) */
-const VERSION = 'adviento-v29';
+const VERSION = 'adviento-v30';
 async function buscarVersion(){
   try{
     const txt = await (await fetch('sw.js?t='+Date.now(), {cache:'no-store'})).text();
