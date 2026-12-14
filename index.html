@@ -634,6 +634,7 @@ function guardado(clave, porDefecto){
 }
 const palabras = guardado('insulviento-retos', {});    // { día: palabra } de los retos superados
 const rascadas = guardado('insulviento-rascadas', []); // días ya rascados
+const retosLeidos = guardado('insulviento-retos-leidos', []); // días cuyo reto ya ha visto (para avisarte una vez)
 const sonidoPref = guardado('insulviento-sonido', true);
 
 const $ = id => document.getElementById(id);
@@ -654,6 +655,9 @@ function abrirCarta(d){
     $('mRetoTxt').textContent = RETOS[d];
     $('mPalabra').value = ''; $('mMsg').textContent = ''; intentosReto = 0;
     $('mClose').textContent = 'Luego lo hago';
+    const leidos = retosLeidos.get();
+    if (!leidos.includes(d)){ leidos.push(d); retosLeidos.set(leidos);
+      ntfy('Ha leído el reto: «' + RETOS[d] + '»', '👀 Alba ha visto el reto del ' + fechaTexto(d), 'eyes') }
   } else {
     $('mPhrase').textContent = frase(d) || '🎁 Frase en camino…';
     $('mClose').textContent = d===37 ? 'Felices Reyes a ti también' : 'Vale, me lo merezco';
@@ -1046,7 +1050,7 @@ document.addEventListener('visibilitychange', ()=>{ if(document.hidden) cerrarPu
 
 /* ---- si he subido una versión nueva, recargar sola al volver a la app ---- */
 /* (VERSION tiene que coincidir con CACHE de sw.js: súbelos juntos) */
-const VERSION = 'adviento-v35';
+const VERSION = 'adviento-v36';
 async function buscarVersion(){
   try{
     const txt = await (await fetch('sw.js?t='+Date.now(), {cache:'no-store'})).text();
