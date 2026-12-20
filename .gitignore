@@ -6,3 +6,5 @@ aviso.txt
 telefono.txt
 vapid.txt
 node_modules/
+servicio/secretos.json
+.wrangler/

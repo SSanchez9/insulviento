@@ -54,7 +54,7 @@ function cifrar(key, texto){
 const key = derivar(clave);
 const f = frases.map((texto, i) => cifrar(retos[i + 1] ? derivar(clave + '|' + codigos[i + 1]) : key, texto));
 const r = cifrar(key, JSON.stringify(retos));
-// Canal de ntfy para avisarte cuando abra una casilla (opcional, aviso.txt)
+// Dirección del servicio de avisos (servicio/worker.js), con su token (opcional, aviso.txt)
 const aviso = fs.existsSync('aviso.txt') ? fs.readFileSync('aviso.txt', 'utf8').trim() : '';
 const a = aviso ? cifrar(key, aviso) : undefined;
 // Tu número para que los botones de WhatsApp vayan directos a tu chat (opcional, telefono.txt)

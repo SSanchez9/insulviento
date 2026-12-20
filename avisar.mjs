@@ -1,5 +1,5 @@
 // Manda el aviso diario a los móviles suscritos (lo ejecuta GitHub Actions cada mañana).
-// Secretos: VAPID_PUBLICA, VAPID_PRIVADA (de vapid.txt) y SUSCRIPCIONES (lo que llega a ntfy).
+// Secretos: VAPID_PUBLICA, VAPID_PRIVADA (de vapid.txt) y SUSCRIPCIONES (lo que llega por WhatsApp).
 // SUSCRIPCIONES puede llevar una o varias suscripciones: una por línea, o un array JSON.
 import webpush from 'web-push';
 
